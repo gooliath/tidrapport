@@ -29,7 +29,8 @@ export async function register(page: Page, project: string, description: string,
   for (let i = 0; i < (opts.minus ?? 0); i++) await form.getByRole('button', { name: 'Minska 15 minuter' }).click();
   for (let i = 0; i < (opts.plus ?? 0); i++) await form.getByRole('button', { name: 'Öka 15 minuter' }).click();
   await form.getByRole('button', { name: 'Spara registrering' }).click();
-  await expect(page.getByText(/Registreringen sparades|Sparat för/).last()).toBeVisible();
+  // Formuläret töms när registreringen har sparats.
+  await expect(form.getByLabel('Utfört arbete')).toHaveValue('');
 }
 
 export async function tab(page: Page, name: 'Idag' | 'Kalender' | 'Projekt' | 'Exportera') {

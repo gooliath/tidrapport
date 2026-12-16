@@ -33,6 +33,9 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Webbläsartester (iPhone SE, 15, 15 Pro Max)
         run: npm run test:e2e
+      - name: Visa felinformation
+        if: failure()
+        run: for f in test-results/*/error-context.md; do echo "=== $f"; head -c 6000 "$f"; done
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
