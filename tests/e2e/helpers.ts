@@ -37,6 +37,17 @@ export async function tab(page: Page, name: 'Idag' | 'Kalender' | 'Projekt' | 'E
 }
 
 export async function expectNoHorizontalOverflow(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
+  // Jämför med enhetens bredd: i mobilläge kan window.innerWidth växa om något är för brett.
+  const width = page.viewportSize()!.width;
+  const widest = await page.evaluate(() => {
+    let max = document.documentElement.scrollWidth;
+    for (const el of document.querySelectorAll('main *, nav *')) {
+      if (el.parentElement?.closest('.chips:not(.chips-wrap)')) continue; // horisontellt scrollbar rad
+      const r = el.getBoundingClientRect();
+      if (r.width > 0) max = Math.max(max, Math.ceil(r.right));
+    }
+    return { max, inner: window.innerWidth };
+  });
+  expect(widest.inner).toBe(width);
+  expect(widest.max).toBeLessThanOrEqual(width);
 }

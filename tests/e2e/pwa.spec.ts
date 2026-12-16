@@ -43,6 +43,11 @@ test('ingen horisontell scroll i någon vy', async ({ page }) => {
     await tab(page, t);
     await expectNoHorizontalOverflow(page);
   }
+  await page.getByRole('radio', { name: 'Valfritt intervall' }).click();
+  await expectNoHorizontalOverflow(page);
+  await tab(page, 'Kalender');
+  await page.getByRole('button', { name: 'Sök registreringar' }).click();
+  await expectNoHorizontalOverflow(page);
   await page.goto('./#/installningar');
   await expectNoHorizontalOverflow(page);
 });
