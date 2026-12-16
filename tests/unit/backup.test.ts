@@ -60,7 +60,7 @@ describe('säkerhetskopia', () => {
     });
     expect(res.ok).toBe(true);
     if (res.ok) {
-      expect(res.backup.data.entries[0]).toMatchObject({ description: '', note: '', reportId: null, changedAfterReport: false });
+      expect(res.backup.data.entries[0]).toMatchObject({ description: '', note: '', parkingOre: 0, reportId: null, changedAfterReport: false });
       expect(res.backup.data.settings.defaultMinutes).toBe(480);
     }
   });

@@ -85,7 +85,12 @@ export async function loadAll(): Promise<AllData> {
     tx.done,
   ]);
   const settings: Settings = { ...DEFAULT_SETTINGS, ...((settingsRec?.value as Partial<Settings>) ?? {}) };
-  return { entries, projects, reports, settings };
+  // Registreringar från tidigare versioner saknar fält som lagts till senare.
+  return { entries: entries.map(normalizeEntry), projects, reports, settings };
+}
+
+export function normalizeEntry(e: Entry): Entry {
+  return typeof e.parkingOre === 'number' ? e : { ...e, parkingOre: 0 };
 }
 
 /* ---------- Skrivning ---------- */

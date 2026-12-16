@@ -15,6 +15,7 @@ export interface EntryInput {
   description: string;
   minutes: number;
   note: string;
+  parkingOre?: number;
 }
 
 export interface StoreState {
@@ -155,6 +156,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         description: input.description.trim(),
         minutes: clampMinutes(input.minutes),
         note: input.note.trim(),
+        parkingOre: Math.max(0, Math.round(input.parkingOre ?? 0)),
         createdAt: now,
         updatedAt: now,
         reportId: null,
@@ -189,6 +191,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           description: input.description.trim(),
           minutes: clampMinutes(input.minutes),
           note: input.note.trim(),
+          parkingOre: Math.max(0, Math.round(input.parkingOre ?? current.parkingOre ?? 0)),
           updatedAt: now,
         };
         const changed =
@@ -196,7 +199,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           next.projectId !== current.projectId ||
           next.description !== current.description ||
           next.minutes !== current.minutes ||
-          next.note !== current.note;
+          next.note !== current.note ||
+          next.parkingOre !== (current.parkingOre ?? 0);
         if (!changed) return current;
         if (current.reportId) next.changedAfterReport = true;
         await db.putEntry(next);

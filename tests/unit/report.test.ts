@@ -113,9 +113,9 @@ describe('CSV för svensk Excel', () => {
     const csv = buildCsv(model, opts);
     expect(csv.startsWith('﻿')).toBe(true);
     const lines = csv.slice(1).split('\r\n');
-    expect(lines[0]).toBe('Datum;Veckodag;Vecka;Projekt;Beskrivning;Timmar;Minuter;Rapporterad');
-    expect(lines[3]).toBe('2026-12-16;Onsdag;51;Eriksson;Monterat kök och passbitar.;7,5;450;Nej');
-    expect(lines[4]).toBe('Totalt;;;;;23,5;1410;');
+    expect(lines[0]).toBe('Datum;Veckodag;Vecka;Projekt;Beskrivning;Timmar;Minuter;Parkering (kr);Rapporterad');
+    expect(lines[3]).toBe('2026-12-16;Onsdag;51;Eriksson;Monterat kök och passbitar.;7,5;450;;Nej');
+    expect(lines[4]).toBe('Totalt;;;;;23,5;1410;;');
   });
 
   it('citerar fält med semikolon, citattecken och radbrytningar samt skyddar mot formler', () => {
@@ -130,6 +130,31 @@ describe('CSV för svensk Excel', () => {
     const o = { ...opts, includeNotes: true, includeCustomer: true };
     const model = buildReportModel(entries, [villa, eriksson], { range: week51, projectIds: [], onlyUnreported: false }, o);
     const header = buildCsv(model, o).slice(1).split('\r\n')[0];
-    expect(header).toBe('Datum;Veckodag;Vecka;Projekt;Kund;Beskrivning;Timmar;Minuter;Anteckning;Rapporterad');
+    expect(header).toBe('Datum;Veckodag;Vecka;Projekt;Kund;Beskrivning;Timmar;Minuter;Parkering (kr);Anteckning;Rapporterad');
+  });
+});
+
+describe('parkering', () => {
+  it('visas per registrering och summeras i text och CSV', () => {
+    const list = [
+      entry('2026-12-14', villa, 'Väggar', 480, { parkingOre: 4500 }),
+      entry('2026-12-15', villa, 'Tak', 480),
+      entry('2026-12-16', eriksson, 'Kök', 450, { parkingOre: 2550 }),
+    ];
+    const model = buildReportModel(list, [villa, eriksson], { range: week51, projectIds: [], onlyUnreported: false }, opts);
+    expect(model.totalParkingOre).toBe(7050);
+    const text = renderReportText(model, opts);
+    expect(text).toContain('Väggar\n8 timmar\nParkering: 45 kr');
+    expect(text).toContain('Parkering: 25,50 kr');
+    expect(text.endsWith('Totalt: 23,5 timmar\nParkering totalt: 70,50 kr')).toBe(true);
+    const csv = buildCsv(model, opts).slice(1).split('\r\n');
+    expect(csv[1]).toBe('2026-12-14;Måndag;51;Villa Andersson;Väggar;8;480;45;Nej');
+    expect(csv[3]).toBe('2026-12-16;Onsdag;51;Eriksson;Kök;7,5;450;25,50;Nej');
+    expect(csv[4]).toBe('Totalt;;;;;23,5;1410;70,50;');
+  });
+
+  it('nämns inte när ingen parkering finns', () => {
+    const model = buildReportModel(entries, [villa, eriksson], { range: week51, projectIds: [], onlyUnreported: false }, opts);
+    expect(renderReportText(model, opts)).not.toContain('Parkering');
   });
 });

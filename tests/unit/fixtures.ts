@@ -27,6 +27,7 @@ export function entry(date: string, p: Project, description: string, minutes: nu
     description,
     minutes,
     note: '',
+    parkingOre: 0,
     createdAt: `${date}T16:00:${String(n % 60).padStart(2, '0')}.000Z`,
     updatedAt: `${date}T16:00:00.000Z`,
     reportId: null,

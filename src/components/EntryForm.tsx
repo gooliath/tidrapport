@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Entry } from '../db/types';
+import { formatKrNumber, parseKr } from '../lib/money';
 import { previousEntryDay, recentProjects } from '../lib/stats';
 import { addDays, capitalize, formatDayLong, formatHoursShort, todayISO, type ISODate } from '../lib/time';
 import { useStore } from '../state/store';
@@ -17,6 +18,9 @@ interface FormValue {
   minutes: number;
   note: string;
   showNote: boolean;
+  /** Parkeringskostnad som text, t.ex. "45" eller "45,50". */
+  parking: string;
+  showParking: boolean;
 }
 
 interface Props {
@@ -53,6 +57,8 @@ export function EntryForm({ entry, date, draftKey, onSaved, onDelete, compact }:
         minutes: entry.minutes,
         note: entry.note,
         showNote: !!entry.note,
+        parking: entry.parkingOre > 0 ? formatKrNumber(entry.parkingOre) : '',
+        showParking: entry.parkingOre > 0,
       };
     }
     const d = date ?? todayISO();
@@ -63,6 +69,8 @@ export function EntryForm({ entry, date, draftKey, onSaved, onDelete, compact }:
       minutes: suggestedMinutes(d),
       note: '',
       showNote: false,
+      parking: '',
+      showParking: false,
     };
   };
 
@@ -96,9 +104,14 @@ export function EntryForm({ entry, date, draftKey, onSaved, onDelete, compact }:
       setError('Ange arbetad tid.');
       return;
     }
+    const parkingOre = parseKr(v.parking ?? '');
+    if (parkingOre === null) {
+      setError('Ange parkeringskostnaden i kronor, t.ex. 45 eller 45,50.');
+      return;
+    }
     setSaving(true);
     try {
-      const input = { date: v.date, projectName: v.projectName, description: v.description, minutes: v.minutes, note: v.note };
+      const input = { date: v.date, projectName: v.projectName, description: v.description, minutes: v.minutes, note: v.note, parkingOre };
       const saved = entry ? await actions.updateEntry(entry.id, input) : await actions.addEntry(input);
       if (entry) {
         clear();
@@ -106,7 +119,7 @@ export function EntryForm({ entry, date, draftKey, onSaved, onDelete, compact }:
         // Nästa förslag: återstående tid för dagen, så att flera arbetsplatser samma dag går snabbt.
         const used = entries.filter((e) => e.date === v.date).reduce((a, e) => a + e.minutes, 0) + saved.minutes;
         const rest = settings.defaultMinutes - used;
-        clear({ ...v, description: '', note: '', showNote: false, minutes: rest >= 15 ? rest : settings.defaultMinutes });
+        clear({ ...v, description: '', note: '', showNote: false, parking: '', showParking: false, minutes: rest >= 15 ? rest : settings.defaultMinutes });
       }
       onSaved?.(saved);
     } catch (err) {
@@ -123,6 +136,8 @@ export function EntryForm({ entry, date, draftKey, onSaved, onDelete, compact }:
       minutes: e.minutes,
       note: e.note,
       showNote: !!e.note,
+      parking: e.parkingOre > 0 ? formatKrNumber(e.parkingOre) : '',
+      showParking: e.parkingOre > 0,
     });
     setCopyOpen(false);
   };
@@ -149,6 +164,7 @@ export function EntryForm({ entry, date, draftKey, onSaved, onDelete, compact }:
           description: e.description,
           minutes: e.minutes,
           note: e.note,
+          parkingOre: e.parkingOre,
         })),
       );
       setCopyOpen(false);
@@ -230,7 +246,28 @@ export function EntryForm({ entry, date, draftKey, onSaved, onDelete, compact }:
         <DurationInput id={`${idp}-dur`} value={v.minutes} onChange={(m) => update({ minutes: m })} />
       </div>
 
-      {v.showNote ? (
+      {v.showParking && (
+        <div className="field">
+          <label className="label" htmlFor={`${idp}-parking`}>
+            Parkering
+          </label>
+          <div className="input-wrap">
+            <input
+              id={`${idp}-parking`}
+              className="input has-suffix"
+              inputMode="decimal"
+              enterKeyHint="done"
+              autoComplete="off"
+              placeholder="0"
+              value={v.parking}
+              onChange={(e) => update({ parking: e.target.value })}
+            />
+            <span className="input-suffix">kr</span>
+          </div>
+        </div>
+      )}
+
+      {v.showNote && (
         <div className="field">
           <label className="label" htmlFor={`${idp}-note`}>
             Övrig anteckning
@@ -246,10 +283,21 @@ export function EntryForm({ entry, date, draftKey, onSaved, onDelete, compact }:
             onChange={(e) => update({ note: e.target.value })}
           />
         </div>
-      ) : (
-        <button type="button" className="link-btn add-note" onClick={() => update({ showNote: true })}>
-          <Icon name="plus" size={16} /> Lägg till anteckning
-        </button>
+      )}
+
+      {(!v.showParking || !v.showNote) && (
+        <div className="add-row">
+          {!v.showParking && (
+            <button type="button" className="link-btn" onClick={() => update({ showParking: true })}>
+              <Icon name="plus" size={16} /> Parkering
+            </button>
+          )}
+          {!v.showNote && (
+            <button type="button" className="link-btn" onClick={() => update({ showNote: true })}>
+              <Icon name="plus" size={16} /> Anteckning
+            </button>
+          )}
+        </div>
       )}
 
       {error && (

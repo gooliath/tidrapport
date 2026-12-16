@@ -104,6 +104,14 @@ describe('rapporteringsstatus', () => {
     expect(changed.changedAfterReport).toBe(true);
     expect(isUnreported(changed)).toBe(true);
 
+    // Ändrad parkering räknas också som ändring.
+    await act(async () => {
+      await result.current.actions.updateEntry(ids[1], { date: '2026-12-15', projectName: 'A', description: 'y', minutes: 480, note: '', parkingOre: 3000 });
+    });
+    const parked = result.current.entries.find((e) => e.id === ids[1])!;
+    expect(parked.parkingOre).toBe(3000);
+    expect(parked.changedAfterReport).toBe(true);
+
     await act(async () => {
       await result.current.actions.undoReport(reportId);
     });

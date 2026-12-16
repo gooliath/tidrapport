@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import type { Entry } from '../db/types';
+import { formatKr } from '../lib/money';
 import { formatDayShort, formatHoursShort } from '../lib/time';
 import { useStore } from '../state/store';
 import { EntryForm } from './EntryForm';
@@ -58,6 +59,7 @@ export function EntryRow({ entry, showDate, onOpen }: { entry: Entry; showDate?:
           <span className="list-title">{project?.name ?? 'Okänt projekt'}</span>
           {entry.description && <span className="list-sub">{entry.description}</span>}
           {entry.note && <span className="list-note">{entry.note}</span>}
+          {entry.parkingOre > 0 && <span className="list-meta">Parkering {formatKr(entry.parkingOre)}</span>}
           <ReportBadge entry={entry} />
         </span>
         <span className="list-hours">{formatHoursShort(entry.minutes)}</span>

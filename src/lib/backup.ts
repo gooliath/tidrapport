@@ -1,6 +1,7 @@
 import { DB_VERSION } from '../db/db';
 import type { Entry, Project, Report, Settings } from '../db/types';
 import { DEFAULT_SETTINGS, PROJECT_COLORS } from '../db/types';
+import { MAX_ORE } from './money';
 import { isValidISODate, MAX_MINUTES_PER_ENTRY } from './time';
 
 /** Säkerhetskopians filformat. Höj och lägg till en uppgradering i upgradeBackup vid ändringar. */
@@ -152,6 +153,8 @@ export function validateBackup(input: unknown): ValidationResult {
       description: str(e.description),
       minutes: e.minutes,
       note: str(e.note),
+      parkingOre:
+        typeof e.parkingOre === 'number' && Number.isInteger(e.parkingOre) && e.parkingOre >= 0 && e.parkingOre <= MAX_ORE ? e.parkingOre : 0,
       createdAt: isIsoDateTime(e.createdAt) ? e.createdAt : now,
       updatedAt: isIsoDateTime(e.updatedAt) ? e.updatedAt : now,
       reportId,

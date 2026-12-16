@@ -1,5 +1,6 @@
 import type { Entry, Project } from '../db/types';
 import { rangeTitle, type DateRange } from './ranges';
+import { formatKr } from './money';
 import { formatDayShort, formatHours, sumMinutes, type ISODate } from './time';
 
 export interface ReportOptions {
@@ -36,6 +37,8 @@ export interface ReportModel {
   days: ReportDay[];
   projectTotals: ProjectTotal[];
   totalMinutes: number;
+  /** Summa parkeringskostnader i ören. */
+  totalParkingOre: number;
   entryCount: number;
 }
 
@@ -102,6 +105,7 @@ export function buildReportModel(
     days,
     projectTotals: [...totals.values()].sort((a, b) => b.minutes - a.minutes),
     totalMinutes: sumMinutes(selected),
+    totalParkingOre: selected.reduce((a, e) => a + (e.parkingOre ?? 0), 0),
     entryCount: selected.length,
   };
 }
@@ -125,6 +129,7 @@ export function renderReportText(model: ReportModel, options: ReportOptions): st
       if (item.entry.description.trim()) lines.push(item.entry.description.trim());
       if (options.includeNotes && item.entry.note.trim()) lines.push(`Anteckning: ${item.entry.note.trim()}`);
       lines.push(formatHours(item.entry.minutes));
+      if (item.entry.parkingOre > 0) lines.push(`Parkering: ${formatKr(item.entry.parkingOre)}`);
     });
     if (day.items.length > 1) lines.push(`Summa ${formatDayShort(day.date).toLowerCase()}: ${formatHours(day.minutes)}`);
     lines.push('');
@@ -137,6 +142,7 @@ export function renderReportText(model: ReportModel, options: ReportOptions): st
   }
 
   lines.push(`Totalt: ${formatHours(model.totalMinutes)}`);
+  if (model.totalParkingOre > 0) lines.push(`Parkering totalt: ${formatKr(model.totalParkingOre)}`);
   return lines.join('\n');
 }
 

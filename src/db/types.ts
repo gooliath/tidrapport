@@ -8,6 +8,8 @@ export interface Entry {
   /** Arbetstid i hela minuter. */
   minutes: number;
   note: string;
+  /** Parkeringskostnad i ören (0 = ingen). */
+  parkingOre: number;
   createdAt: string;
   updatedAt: string;
   /** Rapporteringsperiod som registreringen markerats som rapporterad i, annars null. */

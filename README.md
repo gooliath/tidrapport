@@ -2,7 +2,7 @@
 
 En snabb och snygg tidrapporteringsapp för hantverkare, byggd som en installerbar webbapp (PWA) optimerad för iPhone.
 
-- Registrera en arbetsdag på under 30 sekunder – datum, arbetsplats, beskrivning, tid och anteckning.
+- Registrera en arbetsdag på under 30 sekunder – datum, arbetsplats, beskrivning, tid, valfri parkeringskostnad och anteckning.
 - Kalender med svenska ISO-veckonummer, dagssummor och markering av arbetsdagar som saknar registrering.
 - Projektregister med kund, adress, färg, totaltid och arkivering.
 - Export som text, PDF och CSV för svensk Excel. Dela via iPhones delningsmeny, e-post eller SMS.
@@ -71,7 +71,7 @@ docs/
 
 ### Tekniska beslut
 
-- **Tid lagras som heltalsminuter** och formateras först vid visning (`7,5 timmar`), så summor blir alltid exakta.
+- **Tid lagras som heltalsminuter och belopp som ören** och formateras först vid visning (`7,5 timmar`, `45,50 kr`), så summor blir alltid exakta.
 - **Datum lagras som lokala `ÅÅÅÅ-MM-DD`-strängar.** Veckor följer ISO 8601 och börjar på måndag.
 - **Databasen versionshanteras** (`DB_VERSION` i `src/db/db.ts`). Migreringar får bara lägga till och omvandla – aldrig radera. Service workern hanterar enbart appens filer och rör aldrig IndexedDB, så en uppdatering kan inte radera tidrapporter.
 - **Uppdateringar** installeras först när du trycker på *Uppdatera* i banderollen, så ett formulär du håller på med avbryts aldrig.

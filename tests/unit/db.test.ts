@@ -50,6 +50,18 @@ describe('IndexedDB-lagring', () => {
     expect(data.entries).toEqual([e]);
   });
 
+  it('registreringar sparade innan parkering fanns får 0 kr', async () => {
+    const p = project('Villa');
+    const { parkingOre: _omit, ...old } = entry('2026-12-16', p, 'Väggar', 480);
+    void _omit;
+    await db.putProject(p);
+    await db.putEntry(old as never);
+    await db.closeDB();
+    const data = await db.loadAll();
+    expect(data.entries[0].parkingOre).toBe(0);
+    expect(data.entries[0].minutes).toBe(480);
+  });
+
   it('nya inställningsfält får standardvärden utan att gamla försvinner', async () => {
     const legacy = { userName: 'Patrik', defaultMinutes: 450 };
     await db.setMeta('settings', legacy);

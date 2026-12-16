@@ -701,9 +701,30 @@ input[type='date']::-webkit-date-and-time-value {
   font-weight: 550;
 }
 
-.add-note {
-  align-self: flex-start;
+.add-row {
+  display: flex;
+  gap: 20px;
   margin-top: -6px;
+}
+
+.input.has-suffix {
+  padding-right: 44px;
+}
+
+.input-suffix {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.list-meta {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 550;
 }
 
 /* Datum: snygg visning ovanpå den inbyggda väljaren. */

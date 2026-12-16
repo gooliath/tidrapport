@@ -63,13 +63,39 @@ test('periodval och projektfilter', async ({ page }) => {
 test('anteckningar tas bara med när det väljs', async ({ page }) => {
   await start(page);
   const form = page.locator('section', { has: page.locator('#quick-title') });
-  await form.getByRole('button', { name: 'Lägg till anteckning' }).click();
+  await form.getByRole('button', { name: 'Anteckning' }).click();
   await form.getByLabel('Övrig anteckning').fill('Hämtade gips');
   await register(page, 'Villa Andersson', 'Väggar');
   await tab(page, 'Exportera');
   await expect(page.getByTestId('report-preview')).not.toContainText('Hämtade gips');
   await page.getByText('Ta med övriga anteckningar').click();
   await expect(page.getByTestId('report-preview')).toContainText('Anteckning: Hämtade gips');
+});
+
+test('parkeringskostnad registreras, redigeras och summeras i exporten', async ({ page }) => {
+  await start(page);
+  const form = page.locator('section', { has: page.locator('#quick-title') });
+  await form.getByRole('button', { name: 'Parkering' }).click();
+  await form.getByLabel('Parkering').fill('abc');
+  await form.getByLabel('Arbetsplats eller projekt').fill('Villa Andersson');
+  await form.getByRole('button', { name: 'Spara registrering' }).click();
+  await expect(form.getByRole('alert')).toContainText('parkeringskostnaden');
+  await form.getByLabel('Parkering').fill('45');
+  await register(page, 'Villa Andersson', 'Väggar');
+  await expect(page.getByText('Parkering 45 kr')).toBeVisible();
+  await register(page, 'Eriksson', 'Kök', { hours: '2' });
+
+  await page.getByRole('button', { name: /Villa Andersson.*Parkering 45 kr/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Redigera registrering' });
+  await expect(sheet.getByLabel('Parkering')).toHaveValue('45');
+  await sheet.getByLabel('Parkering').fill('62,50');
+  await sheet.getByRole('button', { name: 'Spara ändringar' }).click();
+  await expect(page.getByText('Parkering 62,50 kr')).toBeVisible();
+
+  await tab(page, 'Exportera');
+  await expect(page.getByTestId('report-preview')).toContainText('Väggar\n8 timmar\nParkering: 62,50 kr');
+  await expect(page.getByTestId('report-preview')).toContainText('Parkering totalt: 62,50 kr');
+  await expect(page.getByTestId('export-total')).toHaveText('2 st · 10 h · 62,50 kr');
 });
 
 test('export till PDF och CSV skapar filer lokalt', async ({ page }) => {
@@ -84,8 +110,8 @@ test('export till PDF och CSV skapar filer lokalt', async ({ page }) => {
   expect(csv.suggestedFilename()).toBe('tidrapport-2026-12-14_2026-12-20.csv');
   const text = readFileSync(await csv.path(), 'utf8');
   expect(text.charCodeAt(0)).toBe(0xfeff);
-  expect(text).toContain('2026-12-16;Onsdag;51;Eriksson;Monterat kök och passbitar.;7,5;450;Nej');
-  expect(text).toContain('Totalt;;;;;23,5;1410;');
+  expect(text).toContain('2026-12-16;Onsdag;51;Eriksson;Monterat kök och passbitar.;7,5;450;;Nej');
+  expect(text).toContain('Totalt;;;;;23,5;1410;;');
 });
 
 test('e-post och SMS öppnar respektive app utan att markera som rapporterad', async ({ page }) => {

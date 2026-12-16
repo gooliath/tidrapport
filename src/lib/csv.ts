@@ -1,4 +1,5 @@
 import type { ReportModel, ReportOptions } from './report';
+import { formatKrNumber } from './money';
 import { capitalize, formatHoursNumber, isoWeek, isoWeekday, WEEKDAYS } from './time';
 
 /**
@@ -15,7 +16,7 @@ export function csvCell(value: string | number): string {
 export function buildCsv(model: ReportModel, options: ReportOptions): string {
   const header = ['Datum', 'Veckodag', 'Vecka', 'Projekt'];
   if (options.includeCustomer) header.push('Kund');
-  header.push('Beskrivning', 'Timmar', 'Minuter');
+  header.push('Beskrivning', 'Timmar', 'Minuter', 'Parkering (kr)');
   if (options.includeNotes) header.push('Anteckning');
   header.push('Rapporterad');
 
@@ -25,7 +26,7 @@ export function buildCsv(model: ReportModel, options: ReportOptions): string {
       const e = item.entry;
       const row = [e.date, capitalize(WEEKDAYS[isoWeekday(e.date) - 1]), String(isoWeek(e.date).week), item.projectName];
       if (options.includeCustomer) row.push(item.project?.customer ?? '');
-      row.push(e.description, formatHoursNumber(e.minutes), String(e.minutes));
+      row.push(e.description, formatHoursNumber(e.minutes), String(e.minutes), e.parkingOre > 0 ? formatKrNumber(e.parkingOre) : '');
       if (options.includeNotes) row.push(e.note);
       row.push(e.reportId ? (e.changedAfterReport ? 'Ändrad efter rapport' : 'Ja') : 'Nej');
       rows.push(row);
@@ -33,7 +34,7 @@ export function buildCsv(model: ReportModel, options: ReportOptions): string {
   }
   const totalRow = ['Totalt', '', '', ''];
   if (options.includeCustomer) totalRow.push('');
-  totalRow.push('', formatHoursNumber(model.totalMinutes), String(model.totalMinutes));
+  totalRow.push('', formatHoursNumber(model.totalMinutes), String(model.totalMinutes), model.totalParkingOre > 0 ? formatKrNumber(model.totalParkingOre) : '');
   if (options.includeNotes) totalRow.push('');
   totalRow.push('');
   rows.push(totalRow);

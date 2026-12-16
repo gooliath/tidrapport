@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+import { formatKr } from './money';
 import type { ReportModel, ReportOptions } from './report';
 import { formatDateCompact, formatDayShort, formatHoursNumber, formatHours, todayISO } from './time';
 
@@ -92,7 +93,8 @@ export function buildPdf(model: ReportModel, options: ReportOptions): Blob {
       doc.setFontSize(10);
       const descLines: string[] = desc ? doc.splitTextToSize(desc, textWidth) : [];
       const noteLines: string[] = note ? doc.splitTextToSize(`Anteckning: ${note}`, textWidth) : [];
-      const rowH = 5 + (customer ? 4.5 : 0) + descLines.length * 4.6 + noteLines.length * 4.4 + 4;
+      const parking = item.entry.parkingOre > 0 ? `Parkering: ${formatKr(item.entry.parkingOre)}` : '';
+      const rowH = 5 + (customer ? 4.5 : 0) + descLines.length * 4.6 + noteLines.length * 4.4 + (parking ? 4.4 : 0) + 4;
       ensureSpace(rowH);
 
       if (i === 0) {
@@ -128,6 +130,12 @@ export function buildPdf(model: ReportModel, options: ReportOptions): Blob {
           ly += 4.4;
         }
       }
+      if (parking) {
+        doc.setFontSize(9);
+        setColor(MUTED);
+        doc.text(parking, colText, ly);
+        ly += 4.4;
+      }
       y = ly + 2;
       const last = i === day.items.length - 1;
       doc.setDrawColor(LINE[0], LINE[1], LINE[2]);
@@ -161,6 +169,14 @@ export function buildPdf(model: ReportModel, options: ReportOptions): Blob {
   setColor(INK);
   doc.text('Totalt', colText, y + 2);
   doc.text(formatHours(model.totalMinutes), colHours - 3, y + 2, { align: 'right' });
+  if (model.totalParkingOre > 0) {
+    y += 13;
+    ensureSpace(8);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10.5);
+    doc.text('Parkering totalt', colText, y);
+    doc.text(formatKr(model.totalParkingOre), colHours - 3, y, { align: 'right' });
+  }
 
   const pages = doc.getNumberOfPages();
   for (let p = 1; p <= pages; p++) {

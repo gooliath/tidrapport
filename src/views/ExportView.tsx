@@ -4,6 +4,7 @@ import { ConfirmSheet, Sheet } from '../components/Sheet';
 import { useToast } from '../components/Toast';
 import type { Report } from '../db/types';
 import { buildCsv } from '../lib/csv';
+import { formatKr } from '../lib/money';
 import { PRESET_LABELS, presetRange, rangeLabel, type DateRange, type RangePreset } from '../lib/ranges';
 import { buildReportModel, filterEntries, renderReportText, reportFileBase, type ReportOptions } from '../lib/report';
 import { copyText, mailtoUrl, openUrl, shareFile, shareText, smsUrl } from '../lib/share';
@@ -287,6 +288,7 @@ export function ExportView({ preset }: { preset: ExportPreset | null }) {
           </h2>
           <span className="section-sum" data-testid="export-total">
             {model.entryCount} st · {formatHoursShort(model.totalMinutes)}
+            {model.totalParkingOre > 0 && ` · ${formatKr(model.totalParkingOre)}`}
           </span>
         </div>
         <pre className="preview" data-testid="report-preview" tabIndex={0}>
