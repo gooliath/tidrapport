@@ -11,7 +11,7 @@ export function Splash({ ready }: { ready: boolean }) {
 
   useEffect(() => {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const t = window.setTimeout(() => setMinTimePassed(true), reduced ? 300 : 1400);
+    const t = window.setTimeout(() => setMinTimePassed(true), reduced ? 300 : 2500);
     return () => window.clearTimeout(t);
   }, []);
 

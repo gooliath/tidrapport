@@ -96,3 +96,15 @@ test('data finns kvar efter omstart', async ({ page, context }) => {
   await tab(again, 'Projekt');
   await expect(again.getByRole('button', { name: /Villa Andersson/ })).toBeVisible();
 });
+
+test('registrering med 0 timmar', async ({ page }) => {
+  await start(page);
+  await register(page, 'Villa Andersson', 'Besiktning, ingen debiterbar tid', { hours: '0' });
+  await expect(page.getByTestId('stat-today')).toHaveText('0 h');
+  await expect(page.getByRole('button', { name: /Villa Andersson.*Besiktning.*0 h/ })).toBeVisible();
+  await tab(page, 'Kalender');
+  await expect(page.locator('[data-date="2026-12-16"]')).toHaveClass(/has-entries/);
+  await tab(page, 'Exportera');
+  await page.getByRole('radio', { name: 'Idag' }).click();
+  await expect(page.getByTestId('report-preview')).toContainText('Besiktning, ingen debiterbar tid\n0 timmar');
+});

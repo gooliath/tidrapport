@@ -49,9 +49,13 @@ describe('registrering och redigering', () => {
     expect(result.current.projects).toHaveLength(1);
   });
 
-  it('avvisar ogiltig tid och saknat projekt', async () => {
+  it('tillåter 0 timmar men avvisar negativ tid och saknat projekt', async () => {
     const { result } = await setup();
-    await expect(result.current.actions.addEntry({ date: '2026-12-16', projectName: 'X', description: '', minutes: 0, note: '' })).rejects.toThrow();
+    await act(async () => {
+      await result.current.actions.addEntry({ date: '2026-12-16', projectName: 'X', description: 'Besiktning', minutes: 0, note: '' });
+    });
+    expect(result.current.entries[0].minutes).toBe(0);
+    await expect(result.current.actions.addEntry({ date: '2026-12-16', projectName: 'X', description: '', minutes: -15, note: '' })).rejects.toThrow();
     await expect(result.current.actions.addEntry({ date: '2026-12-16', projectName: ' ', description: '', minutes: 60, note: '' })).rejects.toThrow();
   });
 

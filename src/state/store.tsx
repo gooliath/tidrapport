@@ -141,7 +141,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
     function validate(input: EntryInput) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) throw new Error('Välj ett giltigt datum.');
-      if (!Number.isFinite(input.minutes) || input.minutes <= 0) throw new Error('Ange arbetad tid.');
+      if (!Number.isFinite(input.minutes) || input.minutes < 0) throw new Error('Ange en giltig arbetstid.');
     }
 
     async function addEntry(input: EntryInput): Promise<Entry> {

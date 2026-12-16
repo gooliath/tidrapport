@@ -112,12 +112,13 @@ function MonthCalendar() {
               </span>
               {days.map((d) => {
                 const mins = perDay.get(d) ?? 0;
+                const has = perDay.has(d);
                 const cls = [
                   'cal-day',
                   d.slice(0, 7) !== month.slice(0, 7) && 'is-outside',
                   d === today && 'is-today',
                   d === selected && 'is-selected',
-                  mins > 0 && 'has-entries',
+                  has && 'has-entries',
                   missing.has(d) && 'is-missing',
                   !workdays.has(isoWeekday(d)) && 'is-off',
                 ]
@@ -130,12 +131,12 @@ function MonthCalendar() {
                     role="gridcell"
                     className={cls}
                     aria-selected={d === selected}
-                    aria-label={`${formatDayLong(d)}${mins ? `, ${formatHoursShort(mins)}` : missing.has(d) ? ', saknar registrering' : ''}`}
+                    aria-label={`${formatDayLong(d)}${has ? `, ${formatHoursShort(mins)}` : missing.has(d) ? ', saknar registrering' : ''}`}
                     data-date={d}
                     onClick={() => setSelected(d)}
                   >
                     <span className="cal-num">{parseISODate(d).getDate()}</span>
-                    <span className="cal-hours">{mins > 0 ? formatHoursNumber(mins) : missing.has(d) ? '·' : ''}</span>
+                    <span className="cal-hours">{has ? formatHoursNumber(mins) : missing.has(d) ? '·' : ''}</span>
                   </button>
                 );
               })}

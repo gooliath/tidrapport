@@ -100,10 +100,6 @@ export function EntryForm({ entry, date, draftKey, onSaved, onDelete, compact }:
       setError('Ange arbetsplats eller projekt.');
       return;
     }
-    if (v.minutes <= 0) {
-      setError('Ange arbetad tid.');
-      return;
-    }
     const parkingOre = parseKr(v.parking ?? '');
     if (parkingOre === null) {
       setError('Ange parkeringskostnaden i kronor, t.ex. 45 eller 45,50.');
