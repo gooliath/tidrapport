@@ -49,6 +49,7 @@ npm run typecheck    # TypeScript
 npm test             # enhetstester (Vitest)
 npm run test:e2e     # webbläsartester (Playwright) i iPhone SE, 15 och 15 Pro Max
 npm run icons        # generera om appikonerna från SVG-källan
+npm run splash       # generera om iPhones startbilder
 ```
 
 Första gången webbläsartesterna körs: `npx playwright install chromium`. Har du redan Chrome installerat kan du i stället köra `PW_EXECUTABLE=/sökväg/till/chrome npm run test:e2e`.

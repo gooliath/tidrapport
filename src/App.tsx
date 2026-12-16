@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Icon, type IconName } from './components/Icon';
+import { Splash } from './components/Splash';
 import { ToastProvider, useToast } from './components/Toast';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { StoreProvider, useStore } from './state/store';
@@ -140,11 +141,21 @@ function Shell() {
   );
 }
 
+function WithSplash() {
+  const { ready } = useStore();
+  return (
+    <>
+      <Shell />
+      <Splash ready={ready} />
+    </>
+  );
+}
+
 export default function App() {
   return (
     <StoreProvider>
       <ToastProvider>
-        <Shell />
+        <WithSplash />
       </ToastProvider>
     </StoreProvider>
   );

@@ -75,3 +75,15 @@ test('mörkt läge kan väljas', async ({ page }) => {
   await page.getByRole('radio', { name: 'Ljust' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
+
+test('startskärmen visas vid start och tonas sedan bort', async ({ page, request }) => {
+  await page.goto('./');
+  const splash = page.getByTestId('splash');
+  await expect(splash).toBeVisible();
+  await expect(splash.getByRole('heading', { name: 'Purra & Jojjes' })).toBeAttached();
+  await expect(splash).toBeHidden({ timeout: 5000 });
+  await expect(page.getByRole('heading', { name: 'Välkommen till Tidrapport' })).toBeVisible();
+  const links = await page.locator('link[rel="apple-touch-startup-image"]').evaluateAll((els) => els.map((e) => e.getAttribute('href')!));
+  expect(links.length).toBe(12);
+  for (const href of links) expect((await request.get(href)).ok()).toBe(true);
+});
