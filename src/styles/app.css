@@ -476,22 +476,6 @@ button:disabled {
   white-space: nowrap;
 }
 
-.pill-link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  text-align: left;
-}
-
-.pill-link span {
-  flex: 1;
-}
 
 /* ---------- Notiser ---------- */
 

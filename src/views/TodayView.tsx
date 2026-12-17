@@ -4,7 +4,7 @@ import { EntryList } from '../components/EntryList';
 import { Icon } from '../components/Icon';
 import { useToast } from '../components/Toast';
 import { sortEntries } from '../lib/report';
-import { sumInRange, unreportedMinutes } from '../lib/stats';
+import { sumInRange } from '../lib/stats';
 import {
   capitalize, endOfISOWeek, endOfMonth, formatDayLong, formatDayShort, formatHoursShort, isoWeek, MONTHS,
   parseISODate, startOfISOWeek, startOfMonth, todayISO, WEEKDAYS,
@@ -24,7 +24,6 @@ export function TodayView({ onOpenSettings, onNavigate }: { onOpenSettings: () =
       day: sumInRange(entries, today, today),
       week: sumInRange(entries, startOfISOWeek(today), endOfISOWeek(today)),
       month: sumInRange(entries, startOfMonth(today), endOfMonth(today)),
-      unreported: unreportedMinutes(entries),
     }),
     [entries, today],
   );
@@ -61,16 +60,6 @@ export function TodayView({ onOpenSettings, onNavigate }: { onOpenSettings: () =
           <span className="stat-value" data-testid="stat-month">{formatHoursShort(stats.month)}</span>
         </div>
       </section>
-
-      {stats.unreported > 0 && (
-        <button type="button" className="pill-link" onClick={() => onNavigate('export')}>
-          <Icon name="clock" size={18} />
-          <span>
-            <strong>{formatHoursShort(stats.unreported)}</strong> ej rapporterade
-          </span>
-          <Icon name="chevronRight" size={18} />
-        </button>
-      )}
 
       {showBackup && (
         <button type="button" className="notice notice-warn notice-btn" onClick={() => onNavigate('settings')}>

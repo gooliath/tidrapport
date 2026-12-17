@@ -32,8 +32,7 @@ test('förhandsgranskning och kopiering av veckorapport', async ({ page }) => {
   expect(clip).toContain('Totalt: 23,5 timmar');
   // Kopiering markerar aldrig automatiskt som rapporterad – bara en fråga visas.
   await expect(page.getByText('Har du skickat rapporten?')).toBeVisible();
-  await tab(page, 'Idag');
-  await expect(page.getByText('23,5 h ej rapporterade')).toBeVisible();
+  await expect(page.getByText('23,5 h ej rapporterade totalt')).toBeVisible();
 });
 
 test('periodval och projektfilter', async ({ page }) => {
@@ -58,6 +57,12 @@ test('periodval och projektfilter', async ({ page }) => {
   await page.getByLabel('Till').fill('2026-12-16');
   await expect(page.getByTestId('export-total')).toHaveText('1 st · 8 h');
   await expect(page.getByTestId('report-preview')).toContainText('15/12–16/12 2026');
+});
+
+test('startsidan visar ingen ruta om orapporterade timmar', async ({ page }) => {
+  await start(page);
+  await register(page, 'Villa Andersson', 'Väggar');
+  await expect(page.getByText(/ej rapporterade/)).toHaveCount(0);
 });
 
 test('anteckningar tas bara med när det väljs', async ({ page }) => {
@@ -147,9 +152,9 @@ test('markera som rapporterad, ändring efter rapport och historik', async ({ pa
   await sheet.getByRole('button', { name: 'Öka 15 minuter' }).click();
   await sheet.getByRole('button', { name: 'Spara ändringar' }).click();
   await expect(page.getByRole('button', { name: /Eriksson.*Ändrad efter rapport/ })).toBeVisible();
-  await expect(page.getByText('7,75 h ej rapporterade')).toBeVisible();
 
   await tab(page, 'Exportera');
+  await expect(page.getByText('7,75 h ej rapporterade totalt')).toBeVisible();
   await page.getByRole('switch', { name: 'Endast ej rapporterade' }).check();
   await expect(page.getByTestId('export-total')).toHaveText('1 st · 7,75 h');
 
