@@ -10,6 +10,7 @@ import { shareFile } from '../lib/share';
 import { formatBytes, persistenceState, requestPersistence, storageEstimate, type PersistState } from '../lib/storage';
 import { formatDayLong, WEEKDAYS_SHORT } from '../lib/time';
 import { useStore } from '../state/store';
+import { CalendarImportSection } from './CalendarImport';
 import { Toggle } from './ExportView';
 
 export function SettingsView({ onBack, onShowIntro }: { onBack: () => void; onShowIntro: () => void }) {
@@ -196,6 +197,8 @@ export function SettingsView({ onBack, onShowIntro }: { onBack: () => void; onSh
           <Toggle label="Ta med mitt namn och företag" checked={settings.exportIncludeName} onChange={(v) => void actions.updateSettings({ exportIncludeName: v })} />
         </div>
       </section>
+
+      <CalendarImportSection />
 
       <section className="group" id="backup">
         <h2 className="group-title">Säkerhetskopiering</h2>

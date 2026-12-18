@@ -17,6 +17,8 @@ export interface Entry {
   reportedAt: string | null;
   /** Sant om registreringen ändrats efter att den markerats som rapporterad. */
   changedAfterReport: boolean;
+  /** Källa vid import, t.ex. kalenderhändelsens id. Skyddar mot dubbletter vid ny import. */
+  externalId?: string;
 }
 
 export interface Project {

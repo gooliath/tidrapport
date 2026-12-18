@@ -7,6 +7,7 @@ En snabb och snygg tidrapporteringsapp för hantverkare, byggd som en installerb
 - Projektregister med kund, adress, färg, totaltid och arkivering.
 - Export som text, PDF och CSV för svensk Excel. Dela via iPhones delningsmeny, e-post eller SMS.
 - Rapporteringsstatus: markera vad som skickats, se ej rapporterade timmar och vad som ändrats efter rapport.
+- Import från iPhones kalender (.ics) med förhandsgranskning: titel blir arbetsplats, anteckningar blir beskrivning och "8tim" i anteckningarna blir arbetstid.
 - Säkerhetskopior som JSON-fil som kan sparas i Filer/iCloud Drive, med validering och dubblettskydd vid import.
 - Fungerar helt offline. Ingen server, ingen inloggning, inga kostnader. All data finns i IndexedDB på telefonen.
 

@@ -16,6 +16,7 @@ export interface EntryInput {
   minutes: number;
   note: string;
   parkingOre?: number;
+  externalId?: string;
 }
 
 export interface StoreState {
@@ -162,6 +163,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         reportId: null,
         reportedAt: null,
         changedAfterReport: false,
+        ...(input.externalId ? { externalId: input.externalId } : {}),
       };
       await db.putEntry(entry);
       setState((s) => ({ ...s, entries: [...s.entries, entry] }));

@@ -160,6 +160,7 @@ export function validateBackup(input: unknown): ValidationResult {
       reportId,
       reportedAt: reportId && isIsoDateTime(e.reportedAt) ? e.reportedAt : null,
       changedAfterReport: reportId ? e.changedAfterReport === true : false,
+      ...(typeof e.externalId === 'string' && e.externalId ? { externalId: e.externalId } : {}),
     });
   });
 
