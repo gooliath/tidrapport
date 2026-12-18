@@ -37,8 +37,8 @@ test('registrera flera arbetsplatser samma dag med kvartssteg och manuell tid', 
   await expect(list.getByText('Villa Andersson')).toBeVisible();
   await expect(list.getByText('3,5 h')).toBeVisible();
   await expect(list.getByText('0,75 h')).toBeVisible();
-  // Senast använda projekt föreslås.
-  await expect(page.getByLabel('Arbetsplats eller projekt')).toHaveValue('Lagret');
+  // Projektrutan töms efter varje registrering.
+  await expect(page.getByLabel('Arbetsplats eller projekt')).toHaveValue('');
 });
 
 test('redigera, radera och ångra radering', async ({ page }) => {

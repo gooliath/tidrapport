@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Entry } from '../db/types';
 import { formatKrNumber, parseKr } from '../lib/money';
-import { previousEntryDay, recentProjects } from '../lib/stats';
+import { previousEntryDay } from '../lib/stats';
 import { addDays, capitalize, formatDayLong, formatHoursShort, todayISO, type ISODate } from '../lib/time';
 import { useStore } from '../state/store';
 import { useDraft } from '../state/useDraft';
@@ -64,7 +64,7 @@ export function EntryForm({ entry, date, draftKey, onSaved, onDelete, compact }:
     const d = date ?? todayISO();
     return {
       date: d,
-      projectName: recentProjects(projects, 1)[0]?.name ?? '',
+      projectName: '',
       description: '',
       minutes: suggestedMinutes(d),
       note: '',
@@ -115,7 +115,7 @@ export function EntryForm({ entry, date, draftKey, onSaved, onDelete, compact }:
         // Nästa förslag: återstående tid för dagen, så att flera arbetsplatser samma dag går snabbt.
         const used = entries.filter((e) => e.date === v.date).reduce((a, e) => a + e.minutes, 0) + saved.minutes;
         const rest = settings.defaultMinutes - used;
-        clear({ ...v, description: '', note: '', showNote: false, parking: '', showParking: false, minutes: rest >= 15 ? rest : settings.defaultMinutes });
+        clear({ ...v, projectName: '', description: '', note: '', showNote: false, parking: '', showParking: false, minutes: rest >= 15 ? rest : settings.defaultMinutes });
       }
       onSaved?.(saved);
     } catch (err) {
