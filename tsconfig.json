@@ -15,5 +15,5 @@
     "noEmit": true,
     "types": ["vite/client", "vite-plugin-pwa/react", "node"]
   },
-  "include": ["src", "tests/unit", "vite.config.ts", "playwright.config.ts", "tests/e2e"]
+  "include": ["src", "paminnelser", "tests/unit", "vite.config.ts", "playwright.config.ts", "tests/e2e"]
 }

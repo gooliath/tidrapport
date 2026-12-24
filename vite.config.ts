@@ -44,7 +44,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
         // Startbilderna hämtas av iOS vid installation och behöver inte ligga i offlinecachen.
-        globIgnores: ['splash/**'],
+        globIgnores: ['splash/**', 'push-sw.js'],
+        importScripts: ['push-sw.js'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         // Service workern rör aldrig IndexedDB – sparade tidrapporter påverkas inte av uppdateringar.

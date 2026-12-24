@@ -4,6 +4,7 @@ import { Splash } from './components/Splash';
 import { ToastProvider, useToast } from './components/Toast';
 import { UpdatePrompt } from './components/UpdatePrompt';
 import { StoreProvider, useStore } from './state/store';
+import { syncReminders } from './lib/reminders';
 import { requestPersistence } from './lib/storage';
 import { CalendarView } from './views/CalendarView';
 import { ExportView, type ExportPreset } from './views/ExportView';
@@ -72,6 +73,10 @@ function Shell() {
   useEffect(() => {
     if (ready && settings.onboardingDone) void requestPersistence();
   }, [ready, settings.onboardingDone]);
+
+  useEffect(() => {
+    if (ready && !error) void syncReminders(settings.workdays);
+  }, [ready, error, settings.workdays]);
 
   useEffect(() => {
     const offline = () => toast({ message: 'Du är offline. Allt fungerar som vanligt.' });

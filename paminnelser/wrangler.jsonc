@@ -1,0 +1,12 @@
+{
+  "name": "tidrapport-paminnelser",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": { "APP_URL": "https://gooliath.github.io/tidrapport/" },
+  // Kl. 17.00 i Sverige är 15.00 UTC på sommaren och 16.00 UTC på vintern. Workern skickar bara vid rätt av dem.
+  "triggers": { "crons": ["0 15,16 * * *"] },
+  "durable_objects": { "bindings": [{ "name": "REGISTER", "class_name": "Register" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Register"] }]
+}

@@ -9,7 +9,8 @@ En snabb och snygg tidrapporteringsapp för hantverkare, byggd som en installerb
 - Rapporteringsstatus: markera vad som skickats, se ej rapporterade timmar och vad som ändrats efter rapport.
 - Import från iPhones kalender (.ics) med förhandsgranskning: titel blir arbetsplats, anteckningar blir beskrivning och "8tim" i anteckningarna blir arbetstid.
 - Säkerhetskopior som JSON-fil som kan sparas i Filer/iCloud Drive, med validering och dubblettskydd vid import.
-- Fungerar helt offline. Ingen server, ingen inloggning, inga kostnader. All data finns i IndexedDB på telefonen.
+- Valfri påminnelse kl. 17.00 på arbetsdagar, men inte på röda dagar. Slås av och på i Inställningar.
+- Fungerar helt offline. Ingen inloggning, inga kostnader. Alla tider finns i IndexedDB på telefonen. Bara den valfria påminnelsen använder en server.
 
 ## Installera på iPhone
 
@@ -36,6 +37,18 @@ Repot innehåller ett färdigt arbetsflöde (`.github/workflows/deploy.yml`) som
 4. Appen publiceras på `https://<användarnamn>.github.io/<repo-namn>/`.
 
 Byggsteget sätter `BASE_PATH` till `/<repo-namn>/` automatiskt, så repot kan heta vad som helst.
+
+## Påminnelser kl. 17.00 (valfritt)
+
+En webbapp på iPhone kan inte schemalägga egna notiser. Därför skickas de av ett litet program i `paminnelser/` som körs på Cloudflares gratisnivå. Det sparar bara telefonens notisadress och vilka veckodagar som är arbetsdagar, aldrig några tider. Utan stegen nedan fungerar appen som vanligt, men inställningen för påminnelser visas inte.
+
+1. Skapa ett gratiskonto på Cloudflare och öppna **Workers & Pages** en gång, så att kontot får en `workers.dev`-adress.
+2. Skapa en API-nyckel med mallen **Edit Cloudflare Workers**.
+3. Lägg in `CLOUDFLARE_API_TOKEN` och `CLOUDFLARE_ACCOUNT_ID` under **Settings → Secrets and variables → Actions → Secrets** i repot.
+4. Kör **Actions → Publicera påminnelser → Run workflow**. Adressen (`https://tidrapport-paminnelser.<konto>.workers.dev`) står i loggen.
+5. Lägg in adressen som variabeln `PAMINNELSE_URL` under fliken **Variables** och kör sedan **Testa och publicera** igen.
+
+Appens adress står i `paminnelser/wrangler.jsonc` (`APP_URL`) och måste ändras om appen flyttas. Notisnyckeln skapas av programmet självt vid första användningen. Prova lokalt med `npx wrangler dev --config paminnelser/wrangler.jsonc --test-scheduled`.
 
 ## Utveckling
 
@@ -64,6 +77,7 @@ src/
   state/       Applikationstillstånd och automatiskt sparade formulärutkast
   components/  Formulär, listor, ark, tidväljare, ikoner
   views/       Idag, Kalender, Projekt, Exportera, Inställningar, introduktion
+paminnelser/   Cloudflare Worker som skickar påminnelsen kl. 17.00
 tests/
   unit/        Vitest: logik, databas, lagring, säkerhetskopior
   e2e/         Playwright: hela flöden i mobil vy, offline, export
