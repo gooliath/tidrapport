@@ -1,0 +1,33 @@
+name: Publicera påminnelser
+
+on:
+  push:
+    branches: [main]
+    paths: ['paminnelser/**', 'src/lib/holidays.ts', 'src/lib/time.ts', '.github/workflows/paminnelser.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paminnelser
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Cloudflare är inte kopplat ännu
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::notice::Lägg in CLOUDFLARE_API_TOKEN och CLOUDFLARE_ACCOUNT_ID som hemligheter för att publicera påminnelserna."
+      - uses: actions/checkout@v4
+        if: env.CLOUDFLARE_API_TOKEN != ''
+      - uses: actions/setup-node@v4
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          node-version: 22
+      - name: Publicera
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx --yes wrangler@4.177.0 deploy --config paminnelser/wrangler.jsonc

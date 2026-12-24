@@ -12,6 +12,7 @@ import { formatDayLong, WEEKDAYS_SHORT } from '../lib/time';
 import { useStore } from '../state/store';
 import { CalendarImportSection } from './CalendarImport';
 import { Toggle } from './ExportView';
+import { ReminderSection } from './ReminderSection';
 
 export function SettingsView({ onBack, onShowIntro }: { onBack: () => void; onShowIntro: () => void }) {
   const { settings, actions, entries, projects, reports } = useStore();
@@ -165,6 +166,8 @@ export function SettingsView({ onBack, onShowIntro }: { onBack: () => void; onSh
         </div>
       </section>
 
+      <ReminderSection />
+
       <section className="group">
         <h2 className="group-title">Utseende</h2>
         <div className="segmented" role="radiogroup" aria-label="Tema">
@@ -292,7 +295,7 @@ export function SettingsView({ onBack, onShowIntro }: { onBack: () => void; onSh
         <p>
           <strong>Tidrapport</strong> version {__APP_VERSION__}
         </p>
-        <p className="muted small">Byggd {__BUILD_DATE__} · Fungerar offline · Ingen data lämnar telefonen</p>
+        <p className="muted small">Byggd {__BUILD_DATE__} · Fungerar offline · Dina tider lämnar aldrig telefonen utan att du delar dem</p>
       </footer>
 
       <Sheet open={!!pending} onClose={() => setPending(null)} title="Återställ säkerhetskopia">

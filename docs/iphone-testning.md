@@ -42,6 +42,13 @@ De automatiska testerna körs i Chromium med iPhone-skärmstorlekar. Följande b
 - [ ] Import av samma fil igen ger "dubbletter hoppades över" och inga dubbla registreringar.
 - [ ] Datum för senaste säkerhetskopia visas i Inställningar.
 
+## Påminnelse
+
+- [ ] *Inställningar → Påminn mig kl. 17.00* visar iPhones fråga om notiser.
+- [ ] *Skicka en testnotis* visar en notis, även när appen är stängd. Ett tryck på den öppnar Tidrapport.
+- [ ] Notisen kommer kl. 17.00 en arbetsdag, men inte en helg eller röd dag.
+- [ ] Efter avstängning kommer ingen notis.
+
 ## Utseende
 
 - [ ] Ljust, mörkt och automatiskt tema (följer iOS-inställningen).

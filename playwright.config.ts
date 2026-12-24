@@ -21,6 +21,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: { VITE_PAMINNELSE_URL: 'https://paminnelser.test' },
   },
   projects: [
     { name: 'iPhone SE', use: { ...devices['iPhone SE'], browserName: 'chromium' } },
